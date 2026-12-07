@@ -20,3 +20,4 @@ Notes:
 - The community over at the [OpenWrt forum](https://forum.openwrt.org/t/mt6000-custom-build-with-luci-and-some-optimization-kernel-6-12-x/185241) for their valuable contributions and resources. 
 - [pesa1234](https://github.com/pesa1234) for his [MT6000 custom builds](https://github.com/pesa1234/MT6000_cust_build).
 - [cjom](https://github.com/cjom) for his [MT6000 custom builds](https://github.com/cjom/GL-MT6000).
+
