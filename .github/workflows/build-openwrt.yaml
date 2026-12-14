@@ -176,6 +176,9 @@ jobs:
           # CONFIG_PACKAGE_kmod-usb2 is not set
           EOF
 
+          # Fix usteer build with newer libpcap (remove standalone -Werror from CMakeLists.txt)
+          sed -i '/BuildPackage,usteer)/i define Build/FixWerror\n\t$(SED) "s/ -Werror\\([[:space:])]\\)/\\1/g" $(PKG_BUILD_DIR)/CMakeLists.txt\nendef\nHooks/Prepare/Post += Build/FixWerror\n' feeds/packages/net/usteer/Makefile
+
           make defconfig
 
       - name: Build firmware
