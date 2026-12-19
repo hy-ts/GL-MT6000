@@ -117,7 +117,7 @@ jobs:
           done
           
           # Enable essential services (including Dropbear SSH)
-          for s in lldpd usteer dropbear; do
+          for s in lldpd dropbear; do
               if [ -x /etc/init.d/$s ]; then
                   /etc/init.d/$s enable
               fi
@@ -137,11 +137,13 @@ jobs:
 
           # --- 3. ADD REQUIRED PACKAGES AND DISABLE UNNECESSARY ONES ---
           cat << 'EOF' >> .config
-          # Enable LLDPD and USTEER with LuCI support
+          # Enable LLDPD with LuCI support
           CONFIG_PACKAGE_lldpd=y
           CONFIG_PACKAGE_luci-app-lldpd=y
-          CONFIG_PACKAGE_usteer=y
-          CONFIG_PACKAGE_luci-app-usteer=y
+
+          # Disable USTEER and LuCI USTEER support
+          # CONFIG_PACKAGE_usteer is not set
+          # CONFIG_PACKAGE_luci-app-usteer is not set
           
           # Disable IPv6 client (SLAAC / DHCPv6) and LuCI IPv6 protocol support
           # CONFIG_PACKAGE_odhcp6c is not set
@@ -175,9 +177,6 @@ jobs:
           # CONFIG_PACKAGE_kmod-usb3 is not set
           # CONFIG_PACKAGE_kmod-usb2 is not set
           EOF
-
-          # Fix usteer build with newer libpcap (remove standalone -Werror from CMakeLists.txt)
-          sed -i '/BuildPackage,usteer)/i define Build/FixWerror\n\t$(SED) "s/ -Werror\\([[:space:])]\\)/\\1/g" $(PKG_BUILD_DIR)/CMakeLists.txt\nendef\nHooks/Prepare/Post += Build/FixWerror\n' feeds/packages/net/usteer/Makefile
 
           make defconfig
 
@@ -239,8 +238,8 @@ jobs:
           ### 📝 Build Information (Custom Dumb AP Edition)
           - **Target:** [Flint 2 (GL-MT6000)](https://openwrt.org/toh/gl.inet/gl-mt6000)
           - **Configuration:** [${{ env.CONFIG_FILE }}](${{ env.CONFIG_FILE }})
-          - **ADDED:** lldpd (+LuCI), usteer (+LuCI), Attended Sysupgrade, Dropbear (SSH)
-          - **REMOVED:** IPv6 client (odhcp6c), VPN, PBR, AdBlock, SMB, USB, iptables, QOL overrides, OpenSSH
+          - **ADDED:** lldpd (+LuCI), Attended Sysupgrade, Dropbear (SSH)
+          - **REMOVED:** usteer (+LuCI), IPv6 client (odhcp6c), VPN, PBR, AdBlock, SMB, USB, iptables, QOL overrides, OpenSSH
           - **MODIFIED:** Firewall & DHCP daemons disabled via 99-dumb-ap, standard LuCI menus retained" --title "${RELEASE_TITLE}" firmware/*
 
       - name: Clean up old releases
