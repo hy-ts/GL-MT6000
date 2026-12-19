@@ -207,17 +207,41 @@ jobs:
       - name: Create release
         run: |
           RELEASE_DATE=$(date +%F_%H-%M)
+          FW_REV=""
+          [ -f firmware/version.buildinfo ] && FW_REV=$(tr -d '\r\n' < firmware/version.buildinfo)
+          [ -z "$FW_REV" ] && FW_REV="r0-$(echo "${{ needs.check_commits.outputs.latest_commit_sha }}" | cut -c1-7)"
+
+          LUCI_BRANCH=$(git -C feeds/luci rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+          if [ -z "$LUCI_BRANCH" ] || [ "$LUCI_BRANCH" = "HEAD" ]; then
+            LUCI_BRANCH=$(awk '$2 == "luci" && index($3, ";") { sub(/.*;/, "", $3); print $3; exit }' feeds.conf.default 2>/dev/null || true)
+          fi
+
+          LUCI_PKG=$(find ./bin -type f \( -name 'luci-base-[0-9]*.apk' -o -name 'luci-base_[0-9]*.ipk' \) 2>/dev/null | head -n1 || true)
+          LUCI_VER=""
+          if [ -n "$LUCI_PKG" ]; then
+            LUCI_VER=$(basename "$LUCI_PKG" | sed -E 's/^luci-base[-_]//; s/\.(apk|ipk)$//; s/_.*$//; s/-r[0-9]+$//')
+          fi
+
+          if [ -n "$LUCI_BRANCH" ] && [ -n "$LUCI_VER" ]; then
+            RELEASE_TITLE="${FW_REV} / LuCI ${LUCI_BRANCH} branch ${LUCI_VER}"
+          elif [ -n "$LUCI_VER" ]; then
+            RELEASE_TITLE="${FW_REV} / LuCI ${LUCI_VER}"
+          else
+            RELEASE_TITLE="${FW_REV}"
+          fi
+
           gh release create "${{ needs.check_commits.outputs.release_prefix }}-${RELEASE_DATE}" --repo "${{ github.repository }}" --latest --notes "### 🔄 Main Repository
           - **Repository:** [${{ env.REMOTE_REPOSITORY }}](https://github.com/${{ env.REMOTE_REPOSITORY }})
           - **Branch:** ${{ needs.check_commits.outputs.remote_branch }}
           - **Commit:** [${{ needs.check_commits.outputs.latest_commit_sha }}](https://github.com/${{ env.REMOTE_REPOSITORY }}/tree/${{ needs.check_commits.outputs.latest_commit_sha }})
+          - **Firmware Version:** OpenWrt SNAPSHOT ${RELEASE_TITLE}
           
           ### 📝 Build Information (Custom Dumb AP Edition)
           - **Target:** [Flint 2 (GL-MT6000)](https://openwrt.org/toh/gl.inet/gl-mt6000)
           - **Configuration:** [${{ env.CONFIG_FILE }}](${{ env.CONFIG_FILE }})
           - **ADDED:** lldpd (+LuCI), usteer (+LuCI), Attended Sysupgrade, Dropbear (SSH)
           - **REMOVED:** IPv6 client (odhcp6c), VPN, PBR, AdBlock, SMB, USB, iptables, QOL overrides, OpenSSH
-          - **MODIFIED:** Firewall & DHCP daemons disabled via 99-dumb-ap, standard LuCI menus retained" --title "OpenWrt Dumb AP Release for Flint 2 (${{ needs.check_commits.outputs.release_prefix }}-${RELEASE_DATE})" firmware/*
+          - **MODIFIED:** Firewall & DHCP daemons disabled via 99-dumb-ap, standard LuCI menus retained" --title "${RELEASE_TITLE}" firmware/*
 
       - name: Clean up old releases
         run: |
