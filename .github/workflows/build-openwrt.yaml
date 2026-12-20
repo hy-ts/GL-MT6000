@@ -210,9 +210,12 @@ jobs:
           [ -f firmware/version.buildinfo ] && FW_REV=$(tr -d '\r\n' < firmware/version.buildinfo)
           [ -z "$FW_REV" ] && FW_REV="r0-$(echo "${{ needs.check_commits.outputs.latest_commit_sha }}" | cut -c1-7)"
 
-          LUCI_BRANCH=$(git -C feeds/luci rev-parse --abbrev-ref HEAD 2>/dev/null || true)
-          if [ -z "$LUCI_BRANCH" ] || [ "$LUCI_BRANCH" = "HEAD" ]; then
-            LUCI_BRANCH=$(awk '$2 == "luci" && index($3, ";") { sub(/.*;/, "", $3); print $3; exit }' feeds.conf.default 2>/dev/null || true)
+          BRANCH_VER="${{ needs.check_commits.outputs.release_prefix }}"
+          if [ -z "$BRANCH_VER" ]; then
+            BRANCH_VER=$(git -C feeds/luci rev-parse --abbrev-ref HEAD 2>/dev/null || true)
+            if [ -z "$BRANCH_VER" ] || [ "$BRANCH_VER" = "HEAD" ]; then
+              BRANCH_VER=$(awk '$2 == "luci" && index($3, ";") { sub(/.*;/, "", $3); print $3; exit }' feeds.conf.default 2>/dev/null || true)
+            fi
           fi
 
           LUCI_PKG=$(find ./bin -type f \( -name 'luci-base-[0-9]*.apk' -o -name 'luci-base_[0-9]*.ipk' \) 2>/dev/null | head -n1 || true)
@@ -221,8 +224,8 @@ jobs:
             LUCI_VER=$(basename "$LUCI_PKG" | sed -E 's/^luci-base[-_]//; s/\.(apk|ipk)$//; s/_.*$//; s/-r[0-9]+$//')
           fi
 
-          if [ -n "$LUCI_BRANCH" ] && [ -n "$LUCI_VER" ]; then
-            RELEASE_TITLE="${FW_REV} / LuCI ${LUCI_BRANCH} branch ${LUCI_VER}"
+          if [ -n "$BRANCH_VER" ] && [ -n "$LUCI_VER" ]; then
+            RELEASE_TITLE="${FW_REV} / LuCI ${BRANCH_VER} branch ${LUCI_VER}"
           elif [ -n "$LUCI_VER" ]; then
             RELEASE_TITLE="${FW_REV} / LuCI ${LUCI_VER}"
           else
