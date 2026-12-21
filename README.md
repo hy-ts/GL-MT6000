@@ -7,7 +7,6 @@ Instead, make a fork and adapt to your needs.
 
 Compared to his custom firmware, this firmware adds:
 - LLDP
-- Usteer
 
 Notes:
 - **The purpose of this firmware is exclusively Access Point operation**.
