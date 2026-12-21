@@ -178,6 +178,17 @@ jobs:
           # CONFIG_PACKAGE_kmod-usb2 is not set
           EOF
 
+          # --- 4. EMBED FULL UPSTREAM SUB-BRANCH (e.g. next-r5.0.0) INTO LUCI FIRMWARE VERSION ---
+          BRANCH_VER="${{ needs.check_commits.outputs.release_prefix }}"
+          if [ -n "$BRANCH_VER" ]; then
+            if [ -f feeds/luci/modules/luci-base/Makefile ]; then
+              sed -i -E "s|LUCI_GITBRANCH=\"[^\"]*\"|LUCI_GITBRANCH=\"LuCI ${BRANCH_VER} branch\"|g" feeds/luci/modules/luci-base/Makefile
+            fi
+            if [ -f feeds/luci/modules/luci-base/src/Makefile ]; then
+              sed -i -E "s|branch = '[^']*'|branch = 'LuCI ${BRANCH_VER} branch'|g" feeds/luci/modules/luci-base/src/Makefile
+            fi
+          fi
+
           make defconfig
 
       - name: Build firmware
