@@ -137,11 +137,12 @@ jobs:
 
           # --- 3. ADD REQUIRED PACKAGES AND DISABLE UNNECESSARY ONES ---
           cat << 'EOF' >> .config
-          # Enable LLDPD and USTEER with LuCI support
+          # Enable LLDPD, USTEER (with LuCI support), and hostapd-utils (hostapd_cli for AKM/cipher info)
           CONFIG_PACKAGE_lldpd=y
           CONFIG_PACKAGE_luci-app-lldpd=y
           CONFIG_PACKAGE_usteer=y
           CONFIG_PACKAGE_luci-app-usteer=y
+          CONFIG_PACKAGE_hostapd-utils=y
           
           # Disable IPv6 client (SLAAC / DHCPv6) and LuCI IPv6 protocol support
           # CONFIG_PACKAGE_odhcp6c is not set
@@ -255,7 +256,7 @@ jobs:
           ### 📝 Build Information (Custom Dumb AP Edition)
           - **Target:** [Flint 2 (GL-MT6000)](https://openwrt.org/toh/gl.inet/gl-mt6000)
           - **Configuration:** [${{ env.CONFIG_FILE }}](${{ env.CONFIG_FILE }})
-          - **ADDED:** lldpd (+LuCI), usteer (+LuCI), Attended Sysupgrade, Dropbear (SSH)
+          - **ADDED:** lldpd (+LuCI), usteer (+LuCI), hostapd-utils, Attended Sysupgrade, Dropbear (SSH)
           - **REMOVED:** IPv6 client (odhcp6c), VPN, PBR, AdBlock, SMB, USB, iptables, QOL overrides, OpenSSH
           - **MODIFIED:** Firewall & DHCP daemons disabled via 99-dumb-ap, standard LuCI menus retained" --title "${RELEASE_TITLE}" firmware/*
 
